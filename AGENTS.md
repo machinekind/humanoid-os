@@ -1,7 +1,9 @@
 # Working on Humanoid OS
 
-- Work on a topic branch. Merge changes into `master`. Never commit directly
-  to `master`.
+- Keep history quasi-linear. Branch from the latest unmerged topic branch,
+  or from `master` if there is none. Never commit directly to `master`.
+- Merge branches into `master` in order, oldest first. Always create a merge
+  commit (`git merge --no-ff`). Never fast-forward.
 - Write code, documentation and commit messages in English.
 - Keep changes small and easy to review. Use clear names and the simplest
   implementation that solves the task.
