@@ -6,3 +6,8 @@ Lite (64-bit, Trixie). [Roboto Origin Runtime][runtime] runs ROS 2 Humble
 and the robot software in a Docker container.
 
 [runtime]: https://github.com/AntonVynohradov/Roboto-Origin-Runtime
+
+## Development
+
+On a Linux x86-64 control machine, install [Pixi](https://pixi.sh/) and run
+`pixi install --locked` from the repository root.
