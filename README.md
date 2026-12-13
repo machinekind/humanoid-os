@@ -11,3 +11,4 @@ and the robot software in a Docker container.
 
 On a Linux x86-64 control machine, install [Pixi](https://pixi.sh/) and run
 `pixi install --locked` from the repository root.
+Run `pixi run ansible --version` to check the installation.
