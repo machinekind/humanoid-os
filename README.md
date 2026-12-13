@@ -1,0 +1,8 @@
+# Humanoid OS
+
+This repository provides an Ansible environment for the Raspberry Pi 5 on
+[Czesio](https://github.com/machinekind/humanoid). The Pi runs Raspberry Pi OS
+Lite (64-bit, Trixie). [Roboto Origin Runtime][runtime] runs ROS 2 Humble
+and the robot software in a Docker container.
+
+[runtime]: https://github.com/AntonVynohradov/Roboto-Origin-Runtime
