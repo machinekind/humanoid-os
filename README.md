@@ -7,6 +7,8 @@ and the robot software in a Docker container.
 
 [runtime]: https://github.com/AntonVynohradov/Roboto-Origin-Runtime
 
+See [docs/](docs/) for setup and recovery instructions.
+
 ## Development
 
 On a Linux x86-64 control machine, install [Pixi](https://pixi.sh/) and run
