@@ -13,3 +13,21 @@
     update_cache: true
     fail_on_autoremove: true
   when: ansible_facts.kernel != kernel_rt_release
+
+- name: Require both RT boot files before switching kernels
+  ansible.builtin.stat:
+    path: /boot/firmware/{{ item }}
+    get_checksum: false
+    get_mime: false
+  loop:
+    - kernel8_rt.img
+    - initramfs8_rt
+  register: kernel_boot_file
+  failed_when: kernel_boot_file.stat.size | default(0) == 0
+  when: not ansible_check_mode
+
+- name: Try the RT kernel for one boot
+  ansible.builtin.include_tasks: tryboot.yml
+  when:
+    - ansible_facts.kernel != kernel_rt_release
+    - not ansible_check_mode

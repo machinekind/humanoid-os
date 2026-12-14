@@ -1,0 +1,29 @@
+- name: Copy the current boot configuration without replacing another trial
+  ansible.builtin.copy:
+    src: /boot/firmware/config.txt
+    dest: /boot/firmware/tryboot.txt
+    remote_src: true
+    mode: preserve
+    force: false
+  register: kernel_trial
+  failed_when: kernel_trial is failed or not kernel_trial.changed
+
+- name: Select the RT image for the trial boot
+  ansible.builtin.lineinfile:
+    path: /boot/firmware/tryboot.txt
+    insertafter: '^\[pi5\]$'
+    line: kernel=kernel8_rt.img
+
+- name: Reboot once using tryboot.txt
+  ansible.builtin.reboot:
+    reboot_command: /sbin/reboot '0 tryboot'
+
+- name: Remove the trial configuration after reconnecting
+  ansible.builtin.file:
+    path: /boot/firmware/tryboot.txt
+    state: absent
+
+- name: Read the kernel release and build after the trial boot
+  ansible.builtin.setup:
+    gather_subset: ['!all', '!min', platform]
+    filter: ansible_kernel*
