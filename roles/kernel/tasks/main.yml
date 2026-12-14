@@ -31,3 +31,19 @@
   when:
     - ansible_facts.kernel != kernel_rt_release
     - not ansible_check_mode
+
+- name: Verify that the running kernel uses PREEMPT_RT
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.kernel == kernel_rt_release
+      - "'PREEMPT_RT' in ansible_facts.kernel_version"
+    fail_msg: >-
+      Expected {{ kernel_rt_release }} with PREEMPT_RT, got
+      {{ ansible_facts.kernel }} ({{ ansible_facts.kernel_version }}).
+  when: not ansible_check_mode
+
+- name: Make the verified RT kernel the default for the Pi 5
+  ansible.builtin.lineinfile:
+    path: /boot/firmware/config.txt
+    insertafter: '^\[pi5\]$'
+    line: kernel=kernel8_rt.img
