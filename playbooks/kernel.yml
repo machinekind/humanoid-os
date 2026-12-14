@@ -1,0 +1,6 @@
+- name: Install the real-time kernel on the Raspberry Pi 5
+  hosts: all
+  become: true
+  gather_facts: false
+  roles:
+    - kernel

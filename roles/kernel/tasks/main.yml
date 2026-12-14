@@ -1,0 +1,15 @@
+- name: Read the running Raspberry Pi kernel release
+  ansible.builtin.setup:
+    gather_subset: ['!all', '!min', platform]
+    filter: ansible_kernel*
+
+- name: Keep the target release fixed across the reboot
+  ansible.builtin.set_fact:
+    kernel_rt_release: "{{ ansible_facts.kernel.split('-rpi-')[0] }}-rpi-v8-rt"
+
+- name: Install the matching RT image without upgrading the stock kernel
+  ansible.builtin.apt:
+    name: linux-image-{{ kernel_rt_release }}
+    update_cache: true
+    fail_on_autoremove: true
+  when: ansible_facts.kernel != kernel_rt_release
