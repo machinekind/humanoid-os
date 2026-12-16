@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Check one second of HI91 samples without sending commands to the IMU."""
+
+from binascii import crc_hqx
+import os
+import select
+import sys
+import termios
+import time
+import tty
+
+
+def capture(fd):
+    previous = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        attrs = termios.tcgetattr(fd)
+        attrs[2] &= ~termios.CRTSCTS
+        attrs[4] = attrs[5] = termios.B921600
+        termios.tcsetattr(fd, termios.TCSAFLUSH, attrs)
+        data = bytearray()
+        deadline = time.monotonic() + 3
+        while len(data) < 501 * 82:
+            if not select.select([fd], [], [], max(0, deadline - time.monotonic()))[0]:
+                sys.exit("Timed out reading the IMU")
+            chunk = os.read(fd, 4096)
+            if not chunk:
+                sys.exit("IMU disconnected")
+            data.extend(chunk)
+        return data
+    finally:
+        termios.tcsetattr(fd, termios.TCSANOW, previous)
+
+
+def verify(data):
+    header = b"\x5a\xa5\x4c\x00"
+    start = data.find(header)
+    if start < 0:
+        sys.exit("Missing HI91 header")
+    previous = None
+    for i in range(500):
+        offset = start + i * 82
+        frame = data[offset:offset + 82]
+        if len(frame) != 82 or frame[:4] != header or frame[6] != 0x91:
+            sys.exit(f"Invalid HI91 frame {i}")
+        if crc_hqx(header + frame[6:], 0) != int.from_bytes(frame[4:6], "little"):
+            sys.exit(f"Invalid HI91 checksum at frame {i}")
+        stamp = int.from_bytes(frame[14:18], "little")
+        if previous is not None and (stamp - previous) % 2**32 != 2:
+            sys.exit(f"Expected a 2 ms sample interval at frame {i}")
+        previous = stamp
+
+
+if __name__ == "__main__":
+    with open("/dev/robot/imu", "rb", buffering=0) as port:
+        verify(capture(port.fileno()))
