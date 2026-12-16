@@ -5,6 +5,14 @@ Use `-u alice` for the administrator created in Raspberry Pi Imager and
 `-e ansible_host=192.168.127.10` to connect by cable instead. Verify the SSH
 host fingerprint when switching cards.
 
+To provision a spare Pi while keeping a separate network name, use the
+same hostname for Imager and `base_hostname`:
+
+```sh
+ansible-playbook -u alice -e ansible_host=czesio-2.local \
+  -e base_hostname=czesio-2 playbooks/install.yml
+```
+
 ## Inspect an existing card
 
 With the hub connected, run:

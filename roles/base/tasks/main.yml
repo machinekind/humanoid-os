@@ -26,13 +26,15 @@
 
 - name: Set the hostname
   ansible.builtin.hostname:
-    name: czesio
+    name: "{{ base_hostname }}"
+  register: base_name
 
-- name: Resolve the local hostname
+- name: Update the local alias after renaming the Pi
   ansible.builtin.lineinfile:
     path: /etc/hosts
     regexp: '^127\.0\.1\.1\s'
-    line: 127.0.1.1 czesio
+    line: "127.0.1.1 {{ base_hostname }}"
+  when: base_name.changed # noqa: no-handler
 
 - name: Use the workshop time zone
   community.general.timezone:
