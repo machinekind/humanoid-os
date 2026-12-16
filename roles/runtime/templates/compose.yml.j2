@@ -5,6 +5,7 @@ services:
     network_mode: host
     ipc: host
     init: true
+    command: ["/controller"]
     restart: "no"
     user: "{{ runtime_account.uid }}:{{ runtime_account.group }}"
     group_add:
@@ -18,6 +19,7 @@ services:
     device_cgroup_rules:
       - "c 13:* r"
     volumes:
+      - /opt/roboto/controller:/controller:ro
       - /dev/input:/dev/input:ro
       - /var/log/roboto:/logs
     environment:
