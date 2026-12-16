@@ -27,3 +27,10 @@ the Fast DDS profile selected by the upstream launcher. Either process
 exiting ends the run. Review the journal for initialization failures.
 Operators have no general Docker access through these commands. Sudo
 records the requesting account in the system journal.
+
+## Recordings
+
+The Pi keeps the system journal across reboots (256 MB limit) and expires
+inactive run files under `/var/log/roboto` after seven days. Copy valuable
+runs off the card before then. CAN capture can fill a card during a long
+run. Check `df -h /var/log/roboto` between experiments.
