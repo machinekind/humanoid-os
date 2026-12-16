@@ -79,3 +79,8 @@ wifi_networks:
 Create `inventory/host_vars/czesio/local-vault.yml` with `ansible-vault create`
 and define `vault_workshop` there. Pass `--ask-vault-pass` on subsequent
 runs. Never put passwords in public inventory.
+
+The network play installs Tailscale. On a new card run `sudo tailscale up`
+on the Pi and approve the device in the browser. Assign the robot tag and
+allow SSH for the team in the tailnet policy. Check the assigned DNS name
+and retire obsolete nodes when switching cards. Do not copy VPN state.
