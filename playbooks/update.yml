@@ -1,0 +1,24 @@
+- name: Apply system updates during a maintenance window
+  hosts: czesio
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Require a stopped controller # noqa: command-instead-of-module
+      ansible.builtin.command: systemctl is-active roboto-controller
+      register: controller_state
+      changed_when: false
+      failed_when: controller_state.stdout not in ['inactive', 'failed']
+
+    - name: Upgrade installed packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: safe
+        fail_on_autoremove: true
+      register: upgrade
+
+    - name: Reboot after package changes
+      ansible.builtin.reboot:
+      when: upgrade.changed # noqa: no-handler
+
+- name: Verify the updated Pi
+  ansible.builtin.import_playbook: verify.yml
