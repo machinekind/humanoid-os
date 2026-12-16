@@ -1,0 +1,56 @@
+- name: Identify the board
+  ansible.builtin.slurp:
+    src: /proc/device-tree/model
+  register: base_board
+
+- name: Require 64-bit Raspberry Pi OS Trixie on a Pi 5
+  ansible.builtin.assert:
+    that:
+      - (base_board.content | b64decode).startswith('Raspberry Pi 5')
+      - ansible_facts.architecture == 'aarch64'
+      - ansible_facts.distribution_release == 'trixie'
+
+- name: Install system and diagnostic tools
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    name:
+      - avahi-daemon
+      - ca-certificates
+      - curl
+      - iproute2
+      - python3-apt
+      - raspi-utils
+      - systemd-timesyncd
+      - usbutils
+
+- name: Set the hostname
+  ansible.builtin.hostname:
+    name: czesio
+
+- name: Resolve the local hostname
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1\s'
+    line: 127.0.1.1 czesio
+
+- name: Use the workshop time zone
+  community.general.timezone:
+    name: Europe/Warsaw
+
+- name: Use the built-in UTF-8 locale
+  ansible.builtin.lineinfile:
+    path: /etc/default/locale
+    regexp: '^LANG='
+    line: LANG=C.UTF-8
+    create: true
+    mode: "0644"
+
+- name: Enable network time and local name resolution
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - systemd-timesyncd
+    - avahi-daemon
