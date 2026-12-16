@@ -1,0 +1,52 @@
+- name: Install the DHCP binary without a system-wide server
+  ansible.builtin.apt:
+    name: dnsmasq-base
+
+- name: Read the active cable address
+  ansible.builtin.command: ip -4 -o addr show dev eth0
+  changed_when: false
+  register: ethernet_address
+
+- name: Avoid disconnecting a provisioning session on a different wired address
+  ansible.builtin.assert:
+    that: >-
+      ethernet_address.stdout == '' or
+      '192.168.127.10/24' in ethernet_address.stdout
+    fail_msg: Connect over Wi-Fi and unplug the LAN cable before provisioning.
+
+- name: Prefer the isolated service profile whenever a cable is connected
+  community.general.nmcli:
+    conn_name: czesio-service
+    ifname: eth0
+    type: ethernet
+    method4: manual
+    ip4: 192.168.127.10/24
+    never_default4: true
+    method6: disabled
+    autoconnect: true
+    autoconnect_priority: 999
+    state: present
+
+- name: Install the cable DHCP configuration
+  ansible.builtin.copy:
+    src: czesio-dhcp.conf
+    dest: /etc/czesio-dhcp.conf
+    mode: "0644"
+    validate: /usr/sbin/dnsmasq --test --conf-file=%s
+  register: ethernet_config
+
+- name: Install the DHCP unit
+  ansible.builtin.copy:
+    src: czesio-dhcp.service
+    dest: /etc/systemd/system/czesio-dhcp.service
+    mode: "0644"
+  register: ethernet_unit
+
+- name: Serve addresses only on the service port
+  ansible.builtin.systemd_service:
+    name: czesio-dhcp
+    daemon_reload: "{{ ethernet_unit.changed }}"
+    enabled: true
+    state: >-
+      {{ 'restarted' if ethernet_config.changed or ethernet_unit.changed
+         else 'started' }}
