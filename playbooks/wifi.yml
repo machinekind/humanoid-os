@@ -1,0 +1,6 @@
+- name: Set up Wi-Fi before installing packages over a direct cable
+  hosts: czesio
+  gather_facts: false
+  become: true
+  roles:
+    - wifi

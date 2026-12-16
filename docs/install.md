@@ -60,3 +60,22 @@ built-in Ethernet port only for a direct cable or isolated switch. It
 serves DHCP even when Wi-Fi works. A laptop using automatic addressing
 gets an address in `192.168.127.100–199` without a gateway or DNS. Try
 `ssh alice@192.168.127.10` with Wi-Fi off.
+
+Add profiles to the local inventory. Apply them separately with
+`ansible-playbook -u alice playbooks/wifi.yml`.
+Keep the Imager Wi-Fi as a fallback.
+NetworkManager picks the highest priority available at connection time.
+Use `state: absent` on retired profiles while connected over another link.
+
+```yaml
+wifi_networks:
+  - ssid: Workshop
+    priority: 100
+    password: "{{ vault_workshop }}"
+  - ssid: OldLab
+    state: absent
+```
+
+Create `inventory/host_vars/czesio/local-vault.yml` with `ansible-vault create`
+and define `vault_workshop` there. Pass `--ask-vault-pass` on subsequent
+runs. Never put passwords in public inventory.
