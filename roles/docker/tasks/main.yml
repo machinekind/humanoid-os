@@ -1,0 +1,30 @@
+- name: Install the Docker archive key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /usr/share/keyrings/docker.asc
+    checksum: "sha256:{{ docker_key_hash }}"
+    mode: "0644"
+  vars:
+    docker_key_hash: >-
+      1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+
+- name: Configure the Docker repository for arm64
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=arm64 signed-by=/usr/share/keyrings/docker.asc]
+      https://download.docker.com/linux/debian trixie stable
+    filename: docker
+
+- name: Install Docker Engine and Compose
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+
+- name: Enable Docker
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started
