@@ -1,0 +1,81 @@
+- name: Check the installed system without commanding the robot
+  hosts: czesio
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Check services # noqa: command-instead-of-module
+      ansible.builtin.command: "systemctl is-active {{ item }}"
+      changed_when: false
+      loop:
+        - ssh
+        - NetworkManager
+        - czesio-dhcp
+        - czesio-firewall
+        - tailscaled
+        - docker
+
+    - name: Verify the cable cannot take over internet routing
+      ansible.builtin.command: "ip {{ item }} route show default dev eth0"
+      changed_when: false
+      register: route
+      failed_when: route.rc != 0 or route.stdout != ''
+      loop: ['-4', '-6']
+
+    - name: Report kernel, power, storage and connectivity
+      ansible.builtin.command: "{{ item }}"
+      changed_when: false
+      register: diagnostics
+      loop:
+        - uname -r
+        - vcgencmd pmic_read_adc EXT5V_V
+        - vcgencmd get_throttled
+        - vcgencmd measure_temp
+        - df -h /var/log/roboto
+        - nmcli device status
+        - ip -brief address
+
+    - name: Display diagnostics
+      ansible.builtin.debug:
+        msg: "{{ diagnostics.results | map(attribute='stdout_lines') | list }}"
+
+    - name: Check the VPN address
+      ansible.builtin.command: tailscale ip -4
+      changed_when: false
+      failed_when: false
+      register: vpn
+
+    - name: Report VPN readiness
+      ansible.builtin.debug:
+        msg: "{{ vpn.stdout if vpn.rc == 0 else 'VPN enrollment required' }}"
+
+    - name: Verify the installed robot assets offline
+      ansible.builtin.command: >-
+        docker run --pull=never --rm --network none
+        --volume /opt/roboto/check-image:/check-image:ro
+        --entrypoint /check-image {{ runtime_image }}
+      changed_when: false
+
+    - name: Test attached peripherals and controller permissions
+      when: verify_hardware | default(false) | bool
+      block:
+        - name: Require an idle IMU # noqa: command-instead-of-module
+          ansible.builtin.command: systemctl is-active roboto-controller
+          changed_when: false
+          register: controller_state
+          failed_when: controller_state.stdout not in ['inactive', 'failed']
+
+        - name: Check physical device mapping
+          ansible.builtin.command: /opt/roboto/check-devices
+          changed_when: false
+
+        - name: Verify 500 consecutive HI91 samples at 500 Hz
+          ansible.builtin.command: /usr/local/bin/check-imu
+          changed_when: false
+
+        - name: Check container limits, scheduling and access without ROS
+          ansible.builtin.command:
+            cmd: >-
+              docker compose run --rm -T -e CAN_LOG=0
+              --entrypoint /controller robot --check
+            chdir: /opt/roboto
+          changed_when: false

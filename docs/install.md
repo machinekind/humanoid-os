@@ -122,3 +122,18 @@ adapters on one hub, mapped by downstream port using the RPO wiring.
 Confirm the physical wiring before the first run. Inspect the mapping
 with `sudo czesio-can` and `ip -details link show type can`. Check the
 IMU with `readlink -f /dev/robot/imu` and the pad with `jstest /dev/input/js0`.
+
+## System checks
+
+With the robot secured and motor power isolated, check USB mapping and
+container permissions without running either ROS node:
+
+```sh
+ansible-playbook -u alice playbooks/verify.yml -e verify_hardware=true
+```
+
+Review `get_throttled` and the input voltage before experiments. Investigate
+any undervoltage or throttling flags. The hardware check reads 500 IMU
+frames, verifies their checksums and checks for 2 ms sample intervals.
+It cannot confirm sensor alignment, motor wiring or safe motion.
+See [controller operation](controller.md).
