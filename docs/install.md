@@ -80,8 +80,19 @@ give untrusted users a shell for read-only observation.
 
 Full provisioning installs the tools listed in
 [`tools_packages`](../inventory/host_vars/czesio/tools.yml). To add a tool,
-add its Debian package name to the list. On an existing card, run
+add its Debian package name to the appropriate group. On an existing card, run
 `ansible-playbook -u alice playbooks/tools.yml` to install missing packages.
+
+Each group has a matching `tools_<group>` tag. For example, to install only
+hardware and performance diagnostics, run:
+
+```sh
+ansible-playbook -u alice playbooks/tools.yml \
+  --tags tools_hardware,tools_performance
+```
+
+The `base`, `can` and `gamepad` roles install `usbutils`, `can-utils` and
+`joystick` respectively during full provisioning.
 
 Start Zsh with `zsh` in your own session. Use `tmux new -s robot`
 to keep a session running across SSH disconnects and `tmux attach -t robot`

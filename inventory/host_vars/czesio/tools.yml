@@ -1,30 +1,50 @@
 tools_packages:
-  # Terminal and file management
-  - fzf
-  - neovim
-  - ranger
-  - silversearcher-ag
-  - tmux
-  - tree
-  - zsh
+  terminal:
+    - git
+    - htop
+    - neovim
+    - ranger
+    - rsync
+    - silversearcher-ag
+    - tmux
+    - zsh
 
-  # Code and data
-  - git
-  - jq
-  - rsync
-  - yq
+  system:
+    - btop
+    - gdb
+    - iotop-c
+    - lsof
+    - ncdu
+    - strace
+    - sysstat
 
-  # System diagnostics
-  - htop
-  - lsof
-  - ncdu
-  - strace
+  # The base, can and gamepad roles install usbutils, can-utils and joystick.
+  hardware:
+    - evtest
+    - gpiod
+    - i2c-tools
+    - picocom
+    - socat
 
-  # Hardware diagnostics
-  - evtest
-  - picocom
-  - socat
+  performance:
+    - linux-perf
+    - rt-tests
+    - stress-ng
+    - trace-cmd
 
-  # Network diagnostics
-  - ethtool
-  - tcpdump
+  network:
+    - avahi-utils
+    - ethtool
+    - iperf3
+    - mtr-tiny
+    - tcpdump
+
+  development:
+    - fzf
+    - jq
+    - python3-can
+    - python3-numpy
+    - python3-serial
+    - python3-venv
+    - tree
+    - yq
