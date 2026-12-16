@@ -84,3 +84,7 @@ The network play installs Tailscale. On a new card run `sudo tailscale up`
 on the Pi and approve the device in the browser. Assign the robot tag and
 allow SSH for the team in the tailnet policy. Check the assigned DNS name
 and retire obsolete nodes when switching cards. Do not copy VPN state.
+
+The host accepts key-based OpenSSH over Ethernet, Wi-Fi and Tailscale.
+Only configure trusted wireless networks. The input filter keeps remote
+DDS traffic closed. Use SSH over the VPN for administration.

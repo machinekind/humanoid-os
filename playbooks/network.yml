@@ -1,6 +1,7 @@
-- name: Set up direct Ethernet and VPN
+- name: Set up direct Ethernet, VPN and firewall
   hosts: czesio
   become: true
   roles:
     - ethernet
     - tailscale
+    - firewall
