@@ -108,8 +108,8 @@ DDS traffic closed. Use SSH over the VPN for administration.
 ## USB hardware
 
 With the controller stopped, run
-`ansible-playbook -u alice playbooks/hardware.yml`. Connect the RBE hub.
-The CAN helper expects four
+`ansible-playbook -u alice playbooks/hardware.yml`. Connect the RBE hub
+and one CP210x IMU. The CAN helper expects four
 adapters on one hub, mapped by downstream port using the RPO wiring.
 
 | Port | Interface | Limb |
@@ -120,4 +120,5 @@ adapters on one hub, mapped by downstream port using the RPO wiring.
 | 4 | can3 | Right arm |
 
 Confirm the physical wiring before the first run. Inspect the mapping
-with `sudo czesio-can` and `ip -details link show type can`.
+with `sudo czesio-can` and `ip -details link show type can`. Check the
+IMU with `readlink -f /dev/robot/imu`.

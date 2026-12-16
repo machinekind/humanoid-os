@@ -1,0 +1,10 @@
+- name: Reload IMU rules
+  ansible.builtin.command: udevadm control --reload
+  changed_when: false
+  listen: Refresh IMU devices
+
+- name: Apply IMU rules to connected adapters
+  ansible.builtin.command: >-
+    udevadm trigger --settle --subsystem-match=tty --sysname-match=ttyUSB*
+  changed_when: true
+  listen: Refresh IMU devices
