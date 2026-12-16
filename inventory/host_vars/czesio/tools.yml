@@ -1,0 +1,30 @@
+tools_packages:
+  # Terminal and file management
+  - fzf
+  - neovim
+  - ranger
+  - silversearcher-ag
+  - tmux
+  - tree
+  - zsh
+
+  # Code and data
+  - git
+  - jq
+  - rsync
+  - yq
+
+  # System diagnostics
+  - htop
+  - lsof
+  - ncdu
+  - strace
+
+  # Hardware diagnostics
+  - evtest
+  - picocom
+  - socat
+
+  # Network diagnostics
+  - ethtool
+  - tcpdump

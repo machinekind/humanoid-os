@@ -1,0 +1,6 @@
+- name: Install the command-line tools selected in inventory
+  ansible.builtin.apt:
+    name: "{{ tools_packages }}"
+    update_cache: true
+    cache_valid_time: 3600
+    install_recommends: false
