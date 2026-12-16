@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+cd /opt/roboto_ws
+test "$(git rev-parse HEAD)" = c774a675bb5a65649bda98602aeb860fc9aa92f7
+test "$(git -C src/inference rev-parse HEAD)" = fd7dfc9d879f8c9864ee895656b2ebad3784c7ee
+test -x install/roboparty_inference/lib/roboparty_inference/inference_node
+test -x /opt/ros/humble/lib/joy/joy_node
+cd install/roboparty_inference/share/roboparty_inference/robots/rpo
+sha256sum --check <<'SUMS'
+b6c0cb0a0baf37bb850f9ba7b416bded948f9dc3debf44a12c18106bd2a30298  robot.yaml
+7c045e861ff1384ee8fe9212f3164dd38b7581ecd195ef817b808e48acdeae83  configs/default.yaml
+6983bc76d4b6dd2f9d773f7543fb26aec26abacde1da11157da8f50b951a7653  models/policy.onnx
+SUMS

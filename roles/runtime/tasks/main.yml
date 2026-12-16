@@ -1,0 +1,64 @@
+- name: Create the runtime group
+  ansible.builtin.group:
+    name: roboto
+    system: true
+
+- name: Create the non-login controller identity
+  ansible.builtin.user:
+    name: roboto
+    group: roboto
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+    groups: [dialout, input]
+    append: false
+  register: runtime_account
+
+- name: Look up device group IDs for Compose
+  ansible.builtin.getent:
+    database: group
+
+- name: Prepare the administrator-owned runtime directory
+  ansible.builtin.file:
+    path: /opt/roboto
+    state: directory
+    mode: "0755"
+
+- name: Allow the controller to record runs
+  ansible.builtin.file:
+    path: /var/log/roboto
+    state: directory
+    owner: roboto
+    group: roboto
+    mode: "0750"
+
+- name: Install the release check
+  ansible.builtin.copy:
+    src: check-image
+    dest: /opt/roboto/check-image
+    mode: "0755"
+
+- name: Look for the pinned image locally
+  ansible.builtin.command: docker image inspect {{ runtime_image }}
+  register: runtime_inspect
+  changed_when: false
+  failed_when: false
+
+- name: Download the pinned ARM64 image
+  ansible.builtin.command: docker pull {{ runtime_image }}
+  changed_when: true
+  when: runtime_inspect.rc != 0
+
+- name: Verify the deployment revision and installed RPO assets
+  ansible.builtin.command: >-
+    docker run --pull=never --rm --network none
+    --volume /opt/roboto/check-image:/check-image:ro
+    --entrypoint /check-image {{ runtime_image }}
+  changed_when: false
+
+- name: Configure the robot container
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /opt/roboto/compose.yml
+    mode: "0644"
+    validate: docker compose -p roboto -f %s config --quiet
