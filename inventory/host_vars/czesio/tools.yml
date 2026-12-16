@@ -1,0 +1,50 @@
+tools_packages:
+  terminal:
+    - git
+    - htop
+    - neovim
+    - ranger
+    - rsync
+    - silversearcher-ag
+    - tmux
+    - zsh
+
+  system:
+    - btop
+    - gdb
+    - iotop-c
+    - lsof
+    - ncdu
+    - strace
+    - sysstat
+
+  # The base, can and gamepad roles install usbutils, can-utils and joystick.
+  hardware:
+    - evtest
+    - gpiod
+    - i2c-tools
+    - picocom
+    - socat
+
+  performance:
+    - linux-perf
+    - rt-tests
+    - stress-ng
+    - trace-cmd
+
+  network:
+    - avahi-utils
+    - ethtool
+    - iperf3
+    - mtr-tiny
+    - tcpdump
+
+  development:
+    - fzf
+    - jq
+    - python3-can
+    - python3-numpy
+    - python3-serial
+    - python3-venv
+    - tree
+    - yq

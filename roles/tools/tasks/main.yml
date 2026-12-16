@@ -1,0 +1,36 @@
+- name: Install the command-line tools selected in inventory
+  module_defaults:
+    ansible.builtin.apt:
+      update_cache: true
+      cache_valid_time: 3600
+      install_recommends: false
+  block:
+    - name: Install everyday SSH tools
+      ansible.builtin.apt:
+        name: "{{ tools_packages.terminal }}"
+      tags: [tools_terminal]
+
+    - name: Install system diagnostics and debugging tools
+      ansible.builtin.apt:
+        name: "{{ tools_packages.system }}"
+      tags: [tools_system]
+
+    - name: Install hardware diagnostics
+      ansible.builtin.apt:
+        name: "{{ tools_packages.hardware }}"
+      tags: [tools_hardware]
+
+    - name: Install performance and scheduling tools
+      ansible.builtin.apt:
+        name: "{{ tools_packages.performance }}"
+      tags: [tools_performance]
+
+    - name: Install network diagnostics
+      ansible.builtin.apt:
+        name: "{{ tools_packages.network }}"
+      tags: [tools_network]
+
+    - name: Install code and data tools and Python libraries
+      ansible.builtin.apt:
+        name: "{{ tools_packages.development }}"
+      tags: [tools_development]

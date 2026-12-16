@@ -1,0 +1,6 @@
+- name: Install command-line tools for working on Czesio over SSH
+  hosts: czesio
+  gather_facts: false
+  become: true
+  roles:
+    - tools

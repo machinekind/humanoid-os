@@ -6,6 +6,9 @@
 - name: Prepare the stock Pi
   ansible.builtin.import_playbook: base.yml
 
+- name: Install command-line tools
+  ansible.builtin.import_playbook: tools.yml
+
 - name: Configure team access
   ansible.builtin.import_playbook: users.yml
 
