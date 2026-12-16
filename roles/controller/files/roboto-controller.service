@@ -1,0 +1,12 @@
+[Unit]
+Description=Czesio RPO controller and gamepad
+Requires=docker.service
+After=docker.service
+
+[Service]
+WorkingDirectory=/opt/roboto
+ExecStartPre=/opt/roboto/check-devices
+ExecStart=/usr/bin/docker compose run --rm --name roboto -T robot
+ExecStop=/usr/bin/docker stop --time 15 roboto
+TimeoutStopSec=25
+Restart=no
