@@ -24,6 +24,22 @@ Write Raspberry Pi OS Lite (64-bit, Trixie) with Raspberry Pi Imager.
 Set the hostname to `czesio`, enable key-based SSH, create your own
 administrator account and configure Wi-Fi with internet access.
 
+Alternatively, on a fresh image **before first boot**, the following
+command replaces both Imager configuration files with a cable-only setup.
+It gives your named administrator passwordless sudo and binds the Pi to
+`192.168.127.10/24`. Adjust the mount point and key path.
+
+```sh
+ansible-playbook playbooks/prepare-card.yml \
+  -e boot_dir=/run/media/alice/bootfs -e card_admin=alice \
+  -e card_key="$HOME/.ssh/id_ed25519.pub"
+```
+
+Eject the card and boot with a direct cable to the laptop. The Trixie
+Lite image includes `dnsmasq-base`, so DHCP starts at first boot. Add a
+[Wi-Fi profile](#network) to the inventory before provisioning. Set
+`wifi_country` for the deployment location (default `PL`).
+
 Run `ansible-playbook -u alice playbooks/base.yml` to configure the
 stock system. The separate [kernel experiment](kernel.md) is optional.
 

@@ -1,0 +1,53 @@
+- name: Seed a freshly written Raspberry Pi OS Lite Trixie boot partition
+  hosts: localhost
+  gather_facts: false
+  vars:
+    files: "{{ playbook_dir }}/../roles/ethernet/files/"
+  tasks:
+    - name: Check the target and administrator
+      ansible.builtin.assert:
+        that:
+          - boot_dir is defined and boot_dir.startswith('/')
+          - (boot_dir ~ '/kernel_2712.img') is file
+          - (boot_dir ~ '/meta-data') is file
+          - card_admin is match('^[a-z][a-z0-9_-]*$')
+          - card_key is file and card_key.endswith('.pub')
+
+    - name: Configure a key-only administrator on first boot
+      ansible.builtin.copy: # noqa: risky-file-permissions
+        dest: "{{ boot_dir }}/user-data"
+        content: |
+          #cloud-config
+          hostname: czesio
+          manage_etc_hosts: true
+          ssh_pwauth: false
+          users:
+            - name: {{ card_admin }}
+              groups: [sudo]
+              shell: /bin/bash
+              lock_passwd: true
+              sudo: ALL=(ALL) NOPASSWD:ALL
+              ssh_authorized_keys:
+                - {{ lookup('file', card_key) | to_json }}
+          write_files:
+            - path: /etc/czesio-dhcp.conf
+              content: |
+                {{ lookup('file', files ~ 'czesio-dhcp.conf') | indent(6) }}
+            - path: /etc/systemd/system/czesio-dhcp.service
+              content: |
+                {{ lookup('file', files ~ 'czesio-dhcp.service') | indent(6) }}
+          runcmd:
+            - [systemctl, daemon-reload]
+            - [systemctl, enable, --now, czesio-dhcp]
+            - [systemctl, enable, --now, ssh]
+
+    - name: Set the service address before the first SSH connection
+      ansible.builtin.copy: # noqa: risky-file-permissions
+        dest: "{{ boot_dir }}/network-config"
+        content: |
+          version: 2
+          renderer: NetworkManager
+          ethernets:
+            eth0:
+              addresses: [192.168.127.10/24]
+              accept-ra: false
