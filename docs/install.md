@@ -51,3 +51,12 @@ leaves the account unmanaged. Only add trusted administrators to `admins`
 (passwordless sudo). Developers and observers are ordinary local users.
 Shell access on the host can include raw SocketCAN and ROS access. Do not
 give untrusted users a shell for read-only observation.
+
+## Network
+
+Run `ansible-playbook -u alice playbooks/network.yml` over Wi-Fi with the
+Ethernet cable unplugged, or over the static service address. Use the
+built-in Ethernet port only for a direct cable or isolated switch. It
+serves DHCP even when Wi-Fi works. A laptop using automatic addressing
+gets an address in `192.168.127.100–199` without a gateway or DNS. Try
+`ssh alice@192.168.127.10` with Wi-Fi off.

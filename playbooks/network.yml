@@ -1,0 +1,5 @@
+- name: Set up direct Ethernet
+  hosts: czesio
+  become: true
+  roles:
+    - ethernet

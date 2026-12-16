@@ -1,0 +1,10 @@
+[Unit]
+Description=DHCP for the direct service cable
+After=NetworkManager.service
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/czesio-dhcp.conf
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
