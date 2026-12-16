@@ -78,8 +78,8 @@ gets an address in `192.168.127.100–199` without a gateway or DNS. Try
 `ssh alice@192.168.127.10` with Wi-Fi off.
 
 Add profiles to the local inventory. Apply them separately with
-`ansible-playbook -u alice playbooks/wifi.yml`.
-Keep the Imager Wi-Fi as a fallback.
+`ansible-playbook -u alice playbooks/wifi.yml` or as part of the full
+installation. Keep the Imager Wi-Fi as a fallback.
 NetworkManager picks the highest priority available at connection time.
 Use `state: absent` on retired profiles while connected over another link.
 
@@ -123,8 +123,19 @@ Confirm the physical wiring before the first run. Inspect the mapping
 with `sudo czesio-can` and `ip -details link show type can`. Check the
 IMU with `readlink -f /dev/robot/imu` and the pad with `jstest /dev/input/js0`.
 
-## System checks
+## Full provisioning and checks
 
+Use a stable supply and stop the controller before maintenance. Run the
+following over Wi-Fi with the cable unplugged or over the service cable
+with internet available over Wi-Fi. Adjust the login for the new card.
+
+```sh
+ansible-playbook -u alice playbooks/install.yml
+```
+
+This includes system verification without requiring peripherals. Complete
+Tailscale enrollment, reboot the Pi and check SSH over the VPN. Connect the
+service cable, switch off laptop Wi-Fi and check the wired SSH login too.
 With the robot secured and motor power isolated, check USB mapping and
 container permissions without running either ROS node:
 

@@ -7,7 +7,7 @@ and the robot software in a Docker container.
 
 [runtime]: https://github.com/AntonVynohradov/Roboto-Origin-Runtime
 
-See [docs/](docs/) for setup and recovery instructions.
+[Install Czesio](docs/install.md) or [run the controller](docs/controller.md).
 
 ## Development
 
