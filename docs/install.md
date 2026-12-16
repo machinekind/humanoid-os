@@ -148,3 +148,7 @@ any undervoltage or throttling flags. The hardware check reads 500 IMU
 frames, verifies their checksums and checks for 2 ms sample intervals.
 It cannot confirm sensor alignment, motor wiring or safe motion.
 See [controller operation](controller.md).
+
+To apply package updates separately use
+`ansible-playbook -u alice playbooks/update.yml`. This can reboot the Pi.
+Keep the previous card until the replacement passes the same checks.
