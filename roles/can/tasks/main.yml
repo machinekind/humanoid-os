@@ -1,0 +1,53 @@
+- name: Install SocketCAN tools
+  ansible.builtin.apt:
+    name: [can-utils, iproute2]
+
+- name: Load the stock SocketCAN drivers now and on boot
+  community.general.modprobe:
+    name: "{{ item }}"
+    persistent: present
+  loop: [can, can_raw, can_dev, gs_usb]
+
+- name: Install the hub mapping helper
+  ansible.builtin.copy:
+    src: czesio-can
+    dest: /usr/local/sbin/czesio-can
+    mode: "0755"
+
+- name: Install the CAN hotplug service
+  ansible.builtin.copy:
+    src: czesio-can@.service
+    dest: /etc/systemd/system/czesio-can@.service
+    mode: "0644"
+  register: can_unit
+
+- name: Install the RBE hotplug rule
+  ansible.builtin.copy:
+    src: 90-czesio-can.rules
+    dest: /etc/udev/rules.d/90-czesio-can.rules
+    mode: "0644"
+
+- name: Reload service definitions
+  ansible.builtin.systemd_service:
+    daemon_reload: "{{ can_unit.changed }}"
+
+- name: Reload device rules
+  ansible.builtin.command: udevadm control --reload
+  changed_when: false
+
+- name: Find connected CAN devices
+  ansible.builtin.command: ip -brief link show type can
+  register: can_devices
+  changed_when: false
+
+- name: Check existing hub configuration
+  ansible.builtin.command: /usr/local/sbin/czesio-can
+  register: can_check
+  failed_when: false
+  changed_when: false
+  when: can_devices.stdout != ''
+
+- name: Configure an attached hub
+  ansible.builtin.command: /usr/local/sbin/czesio-can --configure
+  changed_when: true
+  when: can_devices.stdout != '' and can_check.rc != 0

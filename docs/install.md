@@ -104,3 +104,20 @@ and retire obsolete nodes when switching cards. Do not copy VPN state.
 The host accepts key-based OpenSSH over Ethernet, Wi-Fi and Tailscale.
 Only configure trusted wireless networks. The input filter keeps remote
 DDS traffic closed. Use SSH over the VPN for administration.
+
+## USB hardware
+
+With the controller stopped, run
+`ansible-playbook -u alice playbooks/hardware.yml`. Connect the RBE hub.
+The CAN helper expects four
+adapters on one hub, mapped by downstream port using the RPO wiring.
+
+| Port | Interface | Limb |
+| --- | --- | --- |
+| 1 | can0 | Left leg |
+| 2 | can1 | Right leg and waist |
+| 3 | can2 | Left arm |
+| 4 | can3 | Right arm |
+
+Confirm the physical wiring before the first run. Inspect the mapping
+with `sudo czesio-can` and `ip -details link show type can`.

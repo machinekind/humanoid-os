@@ -1,0 +1,6 @@
+[Unit]
+Description=Configure the RBE CAN hub after %I appears
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/czesio-can --hotplug
