@@ -1,0 +1,45 @@
+- name: Read the Wi-Fi country
+  ansible.builtin.command: raspi-config nonint get_wifi_country
+  changed_when: false
+  failed_when: false
+  register: wifi_region
+
+- name: Configure the radio for the workshop
+  ansible.builtin.command:
+    argv:
+      - raspi-config
+      - nonint
+      - do_wifi_country
+      - "{{ wifi_country | default('PL') }}"
+  changed_when: true
+  when: wifi_region.stdout != wifi_country | default('PL')
+
+- name: Manage named Wi-Fi profiles
+  community.general.nmcli:
+    type: wifi
+    conn_name: "czesio-{{ item.ssid }}"
+    ssid: "{{ item.ssid }}"
+    ifname: wlan0
+    autoconnect: true
+    autoconnect_priority: "{{ item.priority | default(10) }}"
+    autoconnect_retries: 0
+    wifi:
+      hidden: "{{ item.hidden | default(false) }}"
+    wifi_sec:
+      key-mgmt: wpa-psk
+      psk: "{{ item.password | default(omit) }}"
+    state: "{{ item.state | default('present') }}"
+  no_log: true
+  loop: "{{ wifi_networks | default([]) }}"
+
+- name: Wait for an uplink on a fresh cable-only card
+  ansible.builtin.command: ip -4 route show default dev wlan0
+  changed_when: false
+  register: wifi_route
+  until: wifi_route.stdout != ''
+  retries: 20
+  delay: 3
+  when:
+    - not ansible_check_mode
+    - wifi_networks | default([]) | length > 0
+    - wifi_require_uplink | default(false)
