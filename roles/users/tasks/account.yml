@@ -1,0 +1,28 @@
+- name: Validate the account and protect the provisioning login
+  ansible.builtin.assert:
+    that:
+      - account.name is match('^[a-z][a-z0-9_-]*$')
+      - account.name not in ['root', 'roboto', ansible_user]
+      - account.groups | default([]) | difference(allowed) | length == 0
+      - disabled or account.ssh_keys | length > 0
+  vars:
+    allowed: [admins, operators, developers, observers]
+    disabled: "{{ account.disabled | default(false) }}"
+
+- name: Set supplementary groups and block disabled accounts
+  ansible.builtin.user:
+    name: "{{ account.name }}"
+    groups: "{{ [] if disabled else account.groups | default([]) }}"
+    append: false
+    shell: "{{ '/usr/sbin/nologin' if disabled else '/bin/bash' }}"
+    expires: "{{ 1 if disabled else -1 }}"
+    password_lock: true
+  vars:
+    disabled: "{{ account.disabled | default(false) }}"
+
+- name: Replace the complete public key set
+  ansible.posix.authorized_key:
+    user: "{{ account.name }}"
+    key: "{{ account.ssh_keys | join('\n') }}"
+    exclusive: true
+  when: not account.disabled | default(false)

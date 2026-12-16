@@ -26,3 +26,28 @@ administrator account and configure Wi-Fi with internet access.
 
 Run `ansible-playbook -u alice playbooks/base.yml` to configure the
 stock system. The separate [kernel experiment](kernel.md) is optional.
+
+## Personal access
+
+Keep the named Imager administrator as the provisioning account. Pass
+`-u alice` on every run and load the key into your SSH agent. A fresh key
+login with passwordless sudo is checked before SSH passwords are disabled.
+For additional accounts create `inventory/host_vars/czesio/local.yml`
+(ignored by Git). Each entry owns the complete list of keys and groups.
+
+```yaml
+users:
+  - name: bob
+    groups: [developers, operators]
+    ssh_keys:
+      - "{{ lookup('file', '/home/alice/keys/bob.pub') }}"
+  - name: carol
+    disabled: true
+```
+
+Run `ansible-playbook -u alice playbooks/users.yml`. Use `disabled: true`
+to expire an account and remove memberships. Omitting it from the list
+leaves the account unmanaged. Only add trusted administrators to `admins`
+(passwordless sudo). Developers and observers are ordinary local users.
+Shell access on the host can include raw SocketCAN and ROS access. Do not
+give untrusted users a shell for read-only observation.

@@ -1,0 +1,7 @@
+- name: Manage personal SSH access
+  hosts: czesio
+  gather_facts: false
+  become: true
+  roles:
+    - users
+    - ssh
