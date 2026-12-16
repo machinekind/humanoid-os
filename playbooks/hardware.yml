@@ -4,3 +4,4 @@
   roles:
     - can
     - imu
+    - gamepad

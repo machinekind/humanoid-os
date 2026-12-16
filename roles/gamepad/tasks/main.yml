@@ -1,0 +1,8 @@
+- name: Load joystick support for the receiver
+  community.general.modprobe:
+    name: joydev
+    persistent: present
+
+- name: Install gamepad diagnostics
+  ansible.builtin.apt:
+    name: joystick
