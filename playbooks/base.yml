@@ -1,0 +1,5 @@
+- name: Prepare the stock Pi system
+  hosts: czesio
+  become: true
+  roles:
+    - base

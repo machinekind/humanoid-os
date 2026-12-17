@@ -1,0 +1,17 @@
+- name: Load the CP210x serial driver
+  community.general.modprobe:
+    name: cp210x
+    persistent: present
+
+- name: Give the HiPNUC IMU a stable alias
+  ansible.builtin.copy:
+    src: 90-czesio-imu.rules
+    dest: /etc/udev/rules.d/90-czesio-imu.rules
+    mode: "0644"
+  notify: Refresh IMU devices
+
+- name: Install the read-only HI91 check
+  ansible.builtin.copy:
+    src: check-imu
+    dest: /usr/local/bin/check-imu
+    mode: "0755"

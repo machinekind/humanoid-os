@@ -1,0 +1,73 @@
+#!/usr/bin/python3
+"""Map the four RBE hub ports together, regardless of enumeration order."""
+
+import fcntl
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def ports(allow_partial=False):
+    adapters = {}
+    hubs = set()
+    for net in Path("/sys/class/net").iterdir():
+        usb = (net / "device").resolve().parent
+        if not (usb / "idVendor").is_file() or not (usb / "idProduct").is_file():
+            continue
+        if (usb / "idVendor").read_text().strip() != "1d50":
+            continue
+        if (usb / "idProduct").read_text().strip() != "606f":
+            continue
+        hubs.add(usb.parent)
+        port = usb.name.split(".")[-1]
+        if port in adapters:
+            sys.exit("Duplicate USB-to-CAN port")
+        adapters[port] = net.name
+    if allow_partial and len(adapters) < 4:
+        # The final adapter's add event will retry the whole hub.
+        return []
+    if len(hubs) != 1 or set(adapters) != set("1234"):
+        sys.exit("Expected four 1d50:606f adapters on ports 1-4 of one hub")
+    return [adapters[p] for p in "1234"]
+
+
+def ip(*args):
+    return subprocess.check_output(["ip", *args], text=True)
+
+
+def ready(name):
+    data = json.loads(ip("-j", "-d", "link", "show", "dev", name))[0]
+    info = data["linkinfo"]["info_data"]
+    return ("UP" in data["flags"] and data["txqlen"] == 1000
+            and info.get("bittiming", {}).get("bitrate") == 1000000
+            and info["state"] not in ("BUS-OFF", "STOPPED"))
+
+
+def configure(current, expected):
+    if current != expected:
+        # Free all destination names before exchanging any two interfaces.
+        for index, name in enumerate(current):
+            ip("link", "set", name, "down")
+            if name != f"rbe{index}":
+                ip("link", "set", name, "name", f"rbe{index}")
+        for index, name in enumerate(expected):
+            ip("link", "set", f"rbe{index}", "name", name)
+    for name in expected:
+        if not ready(name):
+            ip("link", "set", name, "down")
+            ip("link", "set", name, "type", "can", "bitrate", "1000000")
+            ip("link", "set", name, "txqueuelen", "1000")
+            ip("link", "set", name, "up")
+
+
+with open("/run/czesio-can.lock", "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    names = [f"can{i}" for i in range(4)]
+    current = ports(allow_partial=sys.argv[1:] == ["--hotplug"])
+    if not current:
+        sys.exit(0)
+    if sys.argv[1:] in (["--configure"], ["--hotplug"]):
+        configure(current, names)
+    if ports() != names or not all(ready(name) for name in names):
+        sys.exit("Incorrect CAN port mapping or link configuration")

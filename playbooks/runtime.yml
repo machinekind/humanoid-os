@@ -1,0 +1,8 @@
+- name: Install the robot runtime
+  hosts: czesio
+  become: true
+  roles:
+    - docker
+    - runtime
+    - controller
+    - logging

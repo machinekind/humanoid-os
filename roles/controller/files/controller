@@ -1,0 +1,50 @@
+#!/bin/bash
+set -eu
+
+# Exercise the actual container identity without starting ROS or writing CAN.
+python3 - <<'PY'
+import os
+import resource
+import socket
+from glob import glob
+
+assert os.getuid() != 0
+assert resource.getrlimit(resource.RLIMIT_RTPRIO)[0] == 98
+assert resource.getrlimit(resource.RLIMIT_MEMLOCK)[0] == resource.RLIM_INFINITY
+assert {1, 2, 3} <= os.sched_getaffinity(0)
+assert os.access("/dev/ttyUSB0", os.R_OK | os.W_OK)
+assert any(os.access(dev, os.R_OK) for dev in glob("/dev/input/js*"))
+for i in range(4):
+    with socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW) as can:
+        can.bind((f"can{i}",))
+os.sched_setscheduler(0, os.SCHED_FIFO, os.sched_param(48))
+os.sched_setscheduler(0, os.SCHED_OTHER, os.sched_param(0))
+PY
+
+if [[ ${1:-} == --check ]]; then
+    exit 0
+fi
+
+# Use the prebuilt nodes so systemd sees either process exit, even with code 0.
+pkg=/opt/roboto_ws/install/roboparty_inference
+rpo=$pkg/share/roboparty_inference/robots/rpo
+echo "Starting rpo/default with $ROBOT_CONTROL_ISOLATION on $(uname -r)"
+/opt/ros/humble/lib/joy/joy_node &
+joy=$!
+"$pkg/lib/roboparty_inference/inference_node" --ros-args \
+    --params-file "$rpo/configs/default.yaml" \
+    -p robot_name:=rpo -p policy_name:=default \
+    -p robot_config:="$rpo/robot.yaml" -p model_dir:="$rpo/models" \
+    -p motion_dir:="$rpo/motions" -p latent_dir:="$rpo/latents" &
+inference=$!
+
+stop_nodes() {
+    kill -TERM "$inference" "$joy" 2>/dev/null || true
+    wait || true
+}
+
+trap 'stop_nodes; exit 0' TERM INT
+wait -n "$inference" "$joy" || true
+echo "A controller node exited unexpectedly" >&2
+stop_nodes
+exit 1

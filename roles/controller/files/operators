@@ -1,0 +1,2 @@
+%operators ALL=(root) NOPASSWD: /usr/bin/systemctl start roboto-controller, /usr/bin/systemctl stop roboto-controller
+%operators, %observers ALL=(root) NOPASSWD: /usr/bin/journalctl --no-pager -u roboto-controller

@@ -1,0 +1,27 @@
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+
+- name: Validate and install host input rules
+  ansible.builtin.copy:
+    src: czesio.nft
+    dest: /etc/czesio.nft
+    mode: "0644"
+    validate: /usr/sbin/nft --check --file %s
+  register: firewall_policy
+
+- name: Install the host firewall unit
+  ansible.builtin.copy:
+    src: czesio-firewall.service
+    dest: /etc/systemd/system/czesio-firewall.service
+    mode: "0644"
+  register: firewall_unit
+
+- name: Apply the host table independently of Docker and Tailscale
+  ansible.builtin.systemd_service:
+    name: czesio-firewall
+    enabled: true
+    daemon_reload: "{{ firewall_unit.changed }}"
+    state: >-
+      {{ 'restarted' if firewall_policy.changed or firewall_unit.changed
+         else 'started' }}

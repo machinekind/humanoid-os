@@ -1,0 +1,22 @@
+- name: Connect to a known network
+  ansible.builtin.import_playbook: wifi.yml
+  vars:
+    wifi_require_uplink: true
+
+- name: Prepare the stock Pi
+  ansible.builtin.import_playbook: base.yml
+
+- name: Configure team access
+  ansible.builtin.import_playbook: users.yml
+
+- name: Configure connectivity
+  ansible.builtin.import_playbook: network.yml
+
+- name: Prepare USB hardware
+  ansible.builtin.import_playbook: hardware.yml
+
+- name: Deploy Roboto Origin Runtime
+  ansible.builtin.import_playbook: runtime.yml
+
+- name: Check the card without starting a controller
+  ansible.builtin.import_playbook: verify.yml

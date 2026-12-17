@@ -1,0 +1,46 @@
+- name: Record the Pi configuration without collecting credentials
+  hosts: czesio
+  gather_facts: false
+  tasks:
+    - name: Collect hardware, software versions and public network state
+      become: true
+      ansible.builtin.shell: |
+        set -o pipefail
+        cat /etc/os-release
+        uname -a
+        cat /boot/firmware/config.txt
+        ip -brief address
+        ip route
+        lsusb -t
+        for dev in /sys/class/net/can* /sys/class/tty/ttyUSB* \
+                   /sys/class/input/js*; do
+          [ -e "$dev" ] || continue
+          echo "$dev $(readlink -f "$dev/device")"
+          udevadm info -q property "$dev" | \
+            grep -E '^ID_(PATH|VENDOR_ID|MODEL_ID)='
+        done
+        ip -details link show type can
+        dpkg-query -W
+        if command -v docker >/dev/null; then
+          docker image ls --digests --no-trunc
+          docker ps -a --no-trunc --format \
+            '{% raw %}{{.Image}} {{.Names}}{% endraw %}'
+        fi
+      args:
+        executable: /bin/bash
+      changed_when: false
+      register: report
+
+    - name: Create the local report directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../reference"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+
+    - name: Save the inventory outside version control
+      ansible.builtin.copy:
+        content: "{{ report.stdout }}\n"
+        dest: "{{ playbook_dir }}/../reference/{{ inventory_hostname }}.txt"
+        mode: "0600"
+      delegate_to: localhost

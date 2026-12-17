@@ -1,0 +1,38 @@
+services:
+  robot:
+    image: "{{ runtime_image }}"
+    pull_policy: never
+    network_mode: host
+    ipc: host
+    init: true
+    command: ["/controller"]
+    restart: "no"
+    user: "{{ runtime_account.uid }}:{{ runtime_account.group }}"
+    group_add:
+      - "{{ ansible_facts.getent_group.dialout[1] }}"
+      - "{{ ansible_facts.getent_group.input[1] }}"
+    ulimits:
+      rtprio: 98
+      memlock: -1
+    devices:
+      - /dev/robot/imu:/dev/ttyUSB0
+    device_cgroup_rules:
+      - "c 13:* r"
+    volumes:
+      - /opt/roboto/controller:/controller:ro
+      - /dev/input:/dev/input:ro
+      - /var/log/roboto:/logs
+    environment:
+      HOME: /tmp
+      CAN_LOG: "1"
+      ROS_DOMAIN_ID: "42"
+      ROS_LOCALHOST_ONLY: "1"
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      RMW_FASTRTPS_USE_QOS_FROM_XML: "1"
+      FASTRTPS_DEFAULT_PROFILES_FILE: /opt/roboto_ws/assets/rt_fastdds_profile.xml
+      ROBOT_INFERENCE_CPU: "1"
+      ROBOT_CONTROL_CPU: "2"
+      ROBOT_CAN_CPU: "3"
+      ROBOT_CONTROL_ISOLATION: affinity
+    logging:
+      driver: local

@@ -1,0 +1,24 @@
+- name: Create the journal configuration directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Bound persistent journal usage on the SD card
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/czesio.conf
+    mode: "0644"
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse=256M
+      SystemKeepFree=1G
+      SyncIntervalSec=30s
+  notify: Restart journal
+
+- name: Expire old ROS and CAN recordings
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/roboto.conf
+    mode: "0644"
+    content: |
+      d /var/log/roboto 0750 roboto roboto 7d

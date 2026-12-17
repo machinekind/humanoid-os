@@ -1,0 +1,7 @@
+- name: Configure Czesio USB peripherals
+  hosts: czesio
+  become: true
+  roles:
+    - can
+    - imu
+    - gamepad

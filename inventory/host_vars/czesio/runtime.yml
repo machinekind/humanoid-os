@@ -1,0 +1,5 @@
+# ARM64 manifest of Roboto Origin Runtime humble-8aa41557.
+runtime_digest: >-
+  5e63b7f2d1a2bfe264629b142af74c436b377f425ea6507aab7a587c61441acd
+runtime_image: >-
+  ghcr.io/antonvynohradov/roboto-origin-runtime@sha256:{{ runtime_digest }}
